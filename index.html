@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infaq Digital - Masjid Al-Ikhlas Palopo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .bg-hero {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1564121211835-e88c852648ab?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 antialiased flex flex-col min-h-screen">
+
+    <div class="bg-hero min-h-[450px] flex flex-col items-center justify-center px-4 pt-16 pb-32 relative">
+        <div class="text-center mb-8 w-full max-w-4xl">
+            <h1 class="text-3xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg leading-tight">
+                <i class="fas fa-mosque mr-2 md:mr-3 text-green-400"></i>Masjid Al-Ikhlas
+            </h1>
+            <p class="text-base md:text-lg text-gray-200 drop-shadow-md px-2">Kota Palopo, Sulawesi Selatan</p>
+            <p id="judul-program" class="text-xs md:text-sm text-gray-300 mt-3 md:mt-2 bg-black/30 inline-block px-4 py-1.5 rounded-full backdrop-blur-sm"><i class="fas fa-spinner fa-spin"></i> Memuat...</p>
+        </div>
+
+        <div class="glass-card w-[calc(100%-2rem)] md:w-full max-w-4xl p-5 md:p-8 rounded-2xl shadow-2xl absolute -bottom-24 md:-bottom-16 left-1/2 transform -translate-x-1/2 z-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-2 md:gap-4">
+                <div>
+                    <p class="text-xs md:text-sm text-gray-500 font-semibold mb-1">Total Terkumpul</p>
+                    <p id="total-terkumpul" class="text-2xl md:text-3xl font-bold text-green-600">Rp 0</p>
+                </div>
+                <div class="text-left md:text-right mt-1 md:mt-0">
+                    <p class="text-xs md:text-sm text-gray-500 font-semibold mb-1">Target Pencapaian</p>
+                    <p id="target-donasi" class="text-base md:text-lg font-bold text-gray-700">Rp 0</p>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3 md:h-4 mb-3 shadow-inner overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-green-400 to-green-600 h-full rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+            </div>
+            
+            <div class="flex justify-between items-center text-xs md:text-sm text-gray-500">
+                <p><i class="fas fa-heart text-red-500 mr-1"></i> <span id="jumlah-donatur" class="font-bold text-gray-800">0</span> orang baik telah berdonasi</p>
+                <span id="persentase-teks" class="font-bold text-green-700 bg-green-100 px-2 py-1 rounded-md border border-green-200 shadow-sm">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-4 pt-32 pb-16 flex-grow w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+            
+            <div class="glass-card p-6 md:p-8 rounded-2xl shadow-xl flex flex-col h-full">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-hand-holding-heart text-green-500 mr-3 text-2xl"></i> Form Infaq
+                </h3>
+                
+                <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl mb-6 text-sm text-blue-800">
+                    <p class="font-semibold mb-2">Silakan transfer infaq Anda ke:</p>
+                    <div class="flex items-center justify-between bg-white p-3 rounded-lg border border-blue-50 shadow-sm">
+                        <div>
+                            <p id="tampil-nama-bank" class="font-bold text-gray-800"><i class="fas fa-spinner fa-spin"></i> Memuat...</p>
+                            <p id="tampil-nomor-rekening" class="text-lg tracking-wider font-mono font-bold text-blue-700">-</p>
+                            <p id="tampil-nama-rekening" class="text-xs text-gray-500 font-medium">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="form-donasi" onsubmit="kirimDonasi(event)" class="flex flex-col flex-grow">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nominal Infaq (Rp)</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-bold">Rp</span>
+                            <input type="text" id="nominal_tampil" required placeholder="10.000" oninput="formatRupiahInput(this)"
+                                   class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-gray-700 font-semibold">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="nama" required placeholder="Contoh: Hamba Allah" 
+                               class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-gray-700">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Upload Bukti Transfer</label>
+                        <input type="file" id="bukti" required accept="image/*" 
+                               class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-gray-700 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Doa / Pesan (Opsional)</label>
+                        <textarea id="doa" rows="2" placeholder="Tuliskan doa atau harapan Anda..." 
+                                  class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-gray-700 resize-none"></textarea>
+                    </div>
+                    
+                    <button type="submit" id="btn-kirim" class="w-full mt-auto bg-gradient-to-r from-green-500 to-green-600 text-white font-bold py-3.5 px-4 rounded-xl hover:from-green-600 hover:to-green-700 transition shadow-lg flex justify-center items-center">
+                        <i class="fas fa-paper-plane mr-2"></i> Konfirmasi Infaq
+                    </button>
+                </form>
+            </div>
+
+            <div class="glass-card p-6 md:p-8 rounded-2xl shadow-xl flex flex-col h-full">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center border-b border-gray-100 pb-4">
+                    <i class="fas fa-comment-dots text-blue-500 mr-3 text-2xl"></i> Doa Orang Baik
+                </h3>
+                <div id="list-doa" class="overflow-y-auto pr-3 space-y-4 flex-grow max-h-[550px]">
+                    <div class="h-full flex flex-col items-center justify-center text-gray-400">
+                        <i class="fas fa-circle-notch fa-spin text-3xl mb-3 text-green-500"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-8 text-center text-sm text-gray-500 mt-auto w-full">
+        <p class="font-medium">&copy; 2026 Masjid Al-Ikhlas Palopo.</p>
+    </footer>
+
+    <script>
+        // MASUKKAN URL WEB APP KAMU DI BAWAH INI
+        const URL_GAS = 'https://script.google.com/macros/s/AKfycbxPANRQO7YPqUA5QDC8Jliw1gIR7HkGj43_o9UfDS1ujFSccNl9V6oIcDW1DQNg139RSA/exec'; 
+        
+        const formatRupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
+
+        function formatRupiahInput(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            input.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        window.onload = function() {
+            fetch(URL_GAS) 
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('total-terkumpul').innerText = formatRupiah.format(data.total_terkumpul);
+                document.getElementById('target-donasi').innerText = formatRupiah.format(data.target_donasi);
+                document.getElementById('jumlah-donatur').innerText = data.jumlah_donatur;
+
+                let persentase = (data.total_terkumpul / data.target_donasi) * 100;
+                if(persentase > 100) persentase = 100;
+                document.getElementById('progress-bar').style.width = persentase + '%';
+                document.getElementById('persentase-teks').innerText = persentase.toFixed(1) + '%';
+                
+                // Menerapkan Judul & Info Rekening secara dinamis
+                document.getElementById('judul-program').innerText = data.judul_program;
+                document.getElementById('tampil-nama-bank').innerText = data.nama_bank;
+                document.getElementById('tampil-nomor-rekening').innerText = data.nomor_rekening;
+                document.getElementById('tampil-nama-rekening').innerText = "a.n " + data.nama_rekening;
+
+                const listDoa = document.getElementById('list-doa');
+                listDoa.innerHTML = '';
+                
+                if(data.doa.length === 0) {
+                    listDoa.innerHTML = `<div class="h-full flex items-center justify-center text-gray-400 text-sm">Belum ada doa tertulis.</div>`;
+                } else {
+                    data.doa.reverse().forEach(item => {
+                        let tanggalSimpel = item.waktu.split(',')[0].trim().split(' ').slice(0,2).join(' ');
+                        let nominalTeks = item.nominal ? formatRupiah.format(item.nominal) : '';
+
+                        listDoa.innerHTML += `
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-8 h-8 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs mr-3"><i class="fas fa-user"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-gray-800 text-sm flex items-center gap-1.5 flex-wrap">
+                                            ${item.nama}
+                                            ${nominalTeks ? `<span class="text-[10px] font-bold text-green-700 bg-green-50 border border-green-200 px-1.5 py-0.5 rounded">${nominalTeks}</span>` : ''}
+                                        </h4>
+                                        <p class="text-[10px] text-gray-400">${tanggalSimpel}</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 text-sm pl-11">"${item.doa}"</p>
+                            </div>
+                        `;
+                    });
+                }
+            })
+            .catch(err => {
+                document.getElementById('list-doa').innerHTML = `<div class="h-full flex items-center justify-center text-red-400 text-sm">Gagal memuat data.</div>`;
+            });
+        };
+
+        function kirimDonasi(event) {
+            event.preventDefault(); 
+            const btn = document.getElementById('btn-kirim');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> Mengirim data...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            const file = document.getElementById('bukti').files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const base64Data = e.target.result.split(',')[1]; 
+                const nominalMentah = document.getElementById('nominal_tampil').value.replace(/\./g, '');
+
+                const payload = {
+                    action: "donasi_baru",
+                    nominal: nominalMentah,
+                    nama: document.getElementById('nama').value,
+                    doa: document.getElementById('doa').value,
+                    fileData: base64Data,
+                    mimeType: file.type,
+                    fileName: new Date().getTime() + "_" + file.name 
+                };
+
+                fetch(URL_GAS, { method: 'POST', body: JSON.stringify(payload) })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === 'success') {
+                        alert("Alhamdulillah, konfirmasi terkirim! Mohon tunggu verifikasi admin.");
+                        location.reload();
+                    } else {
+                        alert("Error: " + data.message);
+                        resetButton(btn);
+                    }
+                })
+                .catch(err => {
+                    alert("Gagal terhubung ke server.");
+                    resetButton(btn);
+                });
+            };
+
+            if(file.size > 3000000) { 
+                alert("Ukuran gambar terlalu besar. Maksimal 3MB.");
+                resetButton(btn);
+                return;
+            }
+            
+            reader.readAsDataURL(file);
+        }
+
+        function resetButton(btn) {
+            btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Konfirmasi Infaq';
+            btn.disabled = false;
+            btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+    </script>
+</body>
+</html>

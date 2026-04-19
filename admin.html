@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Donasi Masjid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Sembunyikan outline hitam bawaan browser saat input fokus di Sweetalert */
+        .swal2-popup input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.2); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <div id="loading-layer" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
+        <i class="fas fa-circle-notch fa-spin text-4xl text-teal-600 mb-4"></i>
+        <p class="text-gray-500 font-medium">Menghubungkan ke server...</p>
+    </div>
+
+    <div id="login-section" class="hidden min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center">
+            <div class="w-16 h-16 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Login Admin</h2>
+            <div class="mb-4 text-left">
+                <input type="password" id="password-input" placeholder="Masukkan Password" 
+                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                <p id="login-error" class="text-red-500 text-xs mt-2 hidden">Password salah!</p>
+            </div>
+            <button onclick="checkLogin()" class="w-full bg-teal-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-teal-700 transition shadow-lg flex justify-center items-center">
+                Masuk Dashboard
+            </button>
+        </div>
+    </div>
+
+    <div id="dashboard-section" class="hidden max-w-6xl mx-auto p-4 md:p-8">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard Admin</h1>
+                <p id="judul-admin" class="text-gray-500 text-sm font-medium">Memuat judul...</p>
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button onclick="ubahJudul()" class="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-100 shadow-sm border border-indigo-100 transition"><i class="fas fa-heading mr-2"></i> Judul</button>
+                <button onclick="ubahRekening()" class="bg-teal-50 text-teal-700 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-teal-100 shadow-sm border border-teal-100 transition"><i class="fas fa-university mr-2"></i> Rekening</button>
+                <button onclick="gantiPassword()" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-200 shadow-sm border border-gray-200 transition"><i class="fas fa-key mr-2"></i> Sandi</button>
+                <button onclick="fetchData()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-700 shadow-sm transition"><i class="fas fa-sync-alt mr-2"></i> Refresh</button>
+                <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-red-100 border border-red-100 transition"><i class="fas fa-sign-out-alt mr-2"></i> Keluar</button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-1">Dana Terverifikasi</p>
+                    <h2 id="total-dana" class="text-2xl font-bold text-green-600">Rp 0</h2>
+                </div>
+                <div class="bg-green-50 p-4 rounded-full"><i class="fas fa-wallet text-green-500 text-xl"></i></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-1">Donatur Terverifikasi</p>
+                    <h2 id="total-donatur" class="text-2xl font-bold text-gray-800">0</h2>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-full"><i class="fas fa-users text-blue-500 text-xl"></i></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-gray-400 text-sm font-medium">Target Pencapaian</p>
+                    <button onclick="ubahTarget()" class="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md hover:bg-blue-100 transition"><i class="fas fa-edit"></i> Ubah</button>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-2 mt-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-yellow-400 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs font-semibold text-gray-500">
+                    <span id="persentase-target">0%</span>
+                    <span id="teks-target">Target: Rp 0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex border-b border-gray-200 mb-6">
+            <button onclick="switchTab('pending')" id="tab-pending" class="py-3 px-6 text-sm font-bold border-b-2 border-teal-600 text-teal-600 transition">
+                <i class="fas fa-clock mr-2"></i> Menunggu Verifikasi <span id="badge-pending" class="ml-2 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs">0</span>
+            </button>
+            <button onclick="switchTab('riwayat')" id="tab-riwayat" class="py-3 px-6 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 transition">
+                <i class="fas fa-check-circle mr-2"></i> Riwayat Selesai
+            </button>
+        </div>
+
+        <div id="content-pending" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="bg-gray-50 text-gray-500 uppercase text-[11px] font-bold">
+                        <tr>
+                            <th class="px-6 py-4">Waktu & Order ID</th>
+                            <th class="px-6 py-4">Nama Donatur</th>
+                            <th class="px-6 py-4">Nominal</th>
+                            <th class="px-6 py-4">Bukti TF</th>
+                            <th class="px-6 py-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-pending" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="content-riwayat" class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="bg-gray-50 text-gray-500 uppercase text-[11px] font-bold">
+                        <tr>
+                            <th class="px-6 py-4">Waktu</th>
+                            <th class="px-6 py-4">Nama Donatur</th>
+                            <th class="px-6 py-4">Nominal</th>
+                            <th class="px-6 py-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-riwayat" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const URL_GAS = 'https://script.google.com/macros/s/AKfycbxPANRQO7YPqUA5QDC8Jliw1gIR7HkGj43_o9UfDS1ujFSccNl9V6oIcDW1DQNg139RSA/exec'; 
+        
+        const formatRupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
+        
+        let globalData = [];
+        let serverPassword = "";
+        let globalRekening = { bank: '', norek: '', nama: '' };
+
+        // Konfigurasi Desain Tombol SweetAlert Global
+        const swalButtons = Swal.mixin({
+            customClass: {
+                confirmButton: 'bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-6 rounded-xl ml-2 shadow-sm transition',
+                cancelButton: 'bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 px-6 rounded-xl mr-2 transition',
+                popup: 'rounded-2xl'
+            },
+            buttonsStyling: false
+        });
+
+        window.onload = function() { fetchData(true); };
+
+        document.getElementById("password-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") checkLogin();
+        });
+
+        function checkLogin() {
+            const inputPass = document.getElementById('password-input').value;
+            if (inputPass === serverPassword) {
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        function fetchData(isInitialLoad = false) {
+            if(!isInitialLoad) swalButtons.fire({title: 'Memuat...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
+
+            fetch(URL_GAS + '?action=admin')
+            .then(res => res.json())
+            .then(data => {
+                if(!isInitialLoad) Swal.close();
+                
+                serverPassword = data.password_admin;
+                globalData = data.semua_data.reverse();
+
+                globalRekening.bank = data.nama_bank;
+                globalRekening.norek = data.nomor_rekening;
+                globalRekening.nama = data.nama_rekening;
+
+                document.getElementById('judul-admin').innerText = data.judul_program;
+                document.getElementById('total-dana').innerText = formatRupiah.format(data.total_terkumpul);
+                document.getElementById('total-donatur').innerText = data.jumlah_donatur;
+                document.getElementById('teks-target').innerText = `Target: ${formatRupiah.format(data.target_donasi)}`;
+                
+                let persentase = (data.total_terkumpul / data.target_donasi) * 100;
+                document.getElementById('progress-bar').style.width = (persentase > 100 ? 100 : persentase) + '%';
+                document.getElementById('persentase-target').innerText = persentase.toFixed(1) + '%';
+
+                renderTables();
+
+                if(isInitialLoad) {
+                    document.getElementById('loading-layer').classList.add('hidden');
+                    document.getElementById('login-section').classList.remove('hidden');
+                }
+            })
+            .catch(err => swalButtons.fire('Error', 'Gagal terhubung ke server', 'error'));
+        }
+
+        function lihatBukti(driveUrl) {
+            let fileId = "";
+            const match = driveUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) fileId = match[1];
+            else {
+                try { const urlObj = new URL(driveUrl); fileId = urlObj.searchParams.get('id'); } catch(e) {}
+            }
+
+            if (fileId) {
+                const previewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+                swalButtons.fire({
+                    title: '<span class="text-xl font-bold text-gray-800">Bukti Transfer</span>',
+                    html: `<div class="w-full flex justify-center mt-2"><iframe src="${previewUrl}" width="100%" height="450px" class="border-0 rounded-xl shadow-inner bg-gray-50"></iframe></div>`,
+                    width: '650px', confirmButtonText: 'Tutup', padding: '1.5em'
+                });
+            } else { window.open(driveUrl, '_blank'); }
+        }
+
+        function renderTables() {
+            const tabelPending = document.getElementById('tabel-pending');
+            const tabelRiwayat = document.getElementById('tabel-riwayat');
+            
+            let dataPending = globalData.filter(item => item.status === 'Pending');
+            let dataRiwayat = globalData.filter(item => item.status !== 'Pending');
+
+            document.getElementById('badge-pending').innerText = dataPending.length;
+
+            tabelPending.innerHTML = dataPending.length === 0 ? `<tr><td colspan="5" class="px-6 py-10 text-center text-gray-400">Belum ada donasi baru.</td></tr>` : '';
+            dataPending.forEach(item => {
+                tabelPending.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-50">
+                        <td class="px-6 py-4">
+                            <p class="text-gray-500 text-xs">${item.waktu}</p>
+                            <p class="text-gray-400 text-[10px] font-mono mt-1">${item.orderId}</p>
+                        </td>
+                        <td class="px-6 py-4 font-bold text-gray-700">${item.nama}</td>
+                        <td class="px-6 py-4 text-gray-800 font-semibold">${formatRupiah.format(item.nominal)}</td>
+                        <td class="px-6 py-4">
+                            ${item.buktiTf !== '-' ? `<button onclick="lihatBukti('${item.buktiTf}')" class="text-blue-500 hover:text-blue-700 font-semibold text-xs transition bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100"><i class="fas fa-image mr-1"></i> Lihat Bukti</button>` : '<span class="text-xs text-gray-400">Tidak ada</span>'}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="prosesVerifikasi('${item.orderId}', 'Berhasil')" class="bg-green-100 text-green-700 hover:bg-green-200 px-3 py-1.5 rounded-lg text-xs font-bold mr-2 transition"><i class="fas fa-check"></i> Terima</button>
+                            <button onclick="prosesVerifikasi('${item.orderId}', 'Ditolak')" class="bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-bold transition"><i class="fas fa-times"></i> Tolak</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tabelRiwayat.innerHTML = dataRiwayat.length === 0 ? `<tr><td colspan="4" class="px-6 py-10 text-center text-gray-400">Belum ada riwayat.</td></tr>` : '';
+            dataRiwayat.forEach(item => {
+                let statusColor = item.status === 'Berhasil' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
+                tabelRiwayat.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-50">
+                        <td class="px-6 py-4 text-gray-500 text-xs">${item.waktu}</td>
+                        <td class="px-6 py-4 font-bold text-gray-700">${item.nama}</td>
+                        <td class="px-6 py-4 font-semibold">${formatRupiah.format(item.nominal)}</td>
+                        <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-[10px] font-bold ${statusColor}">${item.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function switchTab(tabName) {
+            if(tabName === 'pending') {
+                document.getElementById('tab-pending').className = "py-3 px-6 text-sm font-bold border-b-2 border-teal-600 text-teal-600 transition";
+                document.getElementById('tab-riwayat').className = "py-3 px-6 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 transition";
+                document.getElementById('content-pending').classList.remove('hidden');
+                document.getElementById('content-riwayat').classList.add('hidden');
+            } else {
+                document.getElementById('tab-riwayat').className = "py-3 px-6 text-sm font-bold border-b-2 border-blue-600 text-blue-600 transition";
+                document.getElementById('tab-pending').className = "py-3 px-6 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 transition";
+                document.getElementById('content-riwayat').classList.remove('hidden');
+                document.getElementById('content-pending').classList.add('hidden');
+            }
+        }
+
+        function prosesVerifikasi(orderId, statusBaru) {
+            swalButtons.fire({
+                title: `<span class="text-xl">${statusBaru === 'Berhasil' ? 'Terima Infaq?' : 'Tolak Infaq?'}</span>`,
+                text: statusBaru === 'Berhasil' ? "Dana akan masuk ke total lunas." : "Data ini akan ditandai sebagai ditolak.",
+                icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Lanjutkan', cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    swalButtons.fire({title: 'Memproses...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
+                    fetch(URL_GAS, { method: 'POST', body: JSON.stringify({ action: 'verifikasi', order_id: orderId, status_baru: statusBaru }) })
+                    .then(res => res.json())
+                    .then(data => { if(data.status === 'success') { swalButtons.fire('Berhasil!', 'Status diperbarui.', 'success'); fetchData(); } });
+                }
+            });
+        }
+
+        // --- POP UP UBAH TARGET ---
+        async function ubahTarget() {
+            const { value: targetVal } = await swalButtons.fire({
+                title: '<span class="text-xl font-bold text-gray-800">Ubah Target Donasi</span>',
+                html: `
+                    <div class="mt-4 text-left">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nominal Target (Rp)</label>
+                        <input id="swal-target" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-gray-700" placeholder="Contoh: 50.000.000">
+                    </div>
+                `,
+                focusConfirm: false, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+                didOpen: () => {
+                    const input = document.getElementById('swal-target');
+                    input.addEventListener('input', () => {
+                        let val = input.value.replace(/[^0-9]/g, '');
+                        input.value = val.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    });
+                },
+                preConfirm: () => {
+                    const val = document.getElementById('swal-target').value;
+                    if (!val) { Swal.showValidationMessage('Masukkan nominal!'); return false; }
+                    return val.replace(/\./g, '');
+                }
+            });
+
+            if (targetVal) {
+                swalButtons.fire({title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
+                fetch(URL_GAS, { method: 'POST', body: JSON.stringify({ action: 'update_target', target_baru: parseInt(targetVal) }) })
+                .then(res => res.json())
+                .then(() => { swalButtons.fire('Berhasil!', 'Target baru disimpan.', 'success'); fetchData(); });
+            }
+        }
+
+        // --- POP UP UBAH JUDUL ---
+        async function ubahJudul() {
+            const { value: judulVal } = await swalButtons.fire({
+                title: '<span class="text-xl font-bold text-gray-800">Ubah Judul Program</span>',
+                html: `
+                    <div class="mt-4 text-left">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Judul Utama</label>
+                        <input id="swal-judul" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-gray-700" placeholder="Contoh: Program Infaq Karpet" value="${document.getElementById('judul-admin').innerText}">
+                    </div>
+                `,
+                focusConfirm: false, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+                preConfirm: () => {
+                    const val = document.getElementById('swal-judul').value;
+                    if (!val) { Swal.showValidationMessage('Masukkan judul!'); return false; }
+                    return val;
+                }
+            });
+
+            if (judulVal) {
+                swalButtons.fire({title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
+                fetch(URL_GAS, { method: 'POST', body: JSON.stringify({ action: 'update_judul', judul_baru: judulVal }) })
+                .then(res => res.json())
+                .then(() => { swalButtons.fire('Berhasil!', 'Judul telah diubah.', 'success'); fetchData(); });
+            }
+        }
+
+        // --- POP UP GANTI SANDI ---
+        async function gantiPassword() {
+            const { value: passVal } = await swalButtons.fire({
+                title: '<span class="text-xl font-bold text-gray-800">Ganti Sandi Admin</span>',
+                html: `
+                    <div class="mt-4 text-left">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Sandi Baru</label>
+                        <input type="password" id="swal-pass" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-gray-700" placeholder="Minimal 5 karakter">
+                    </div>
+                `,
+                focusConfirm: false, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+                preConfirm: () => {
+                    const val = document.getElementById('swal-pass').value;
+                    if (!val || val.length < 5) { Swal.showValidationMessage('Minimal 5 karakter!'); return false; }
+                    return val;
+                }
+            });
+
+            if (passVal) {
+                swalButtons.fire({title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
+                fetch(URL_GAS, { method: 'POST', body: JSON.stringify({ action: 'update_password', password_baru: passVal }) })
+                .then(res => res.json())
+                .then(() => { swalButtons.fire('Berhasil!', 'Silakan login ulang.', 'success').then(() => { location.reload(); }); });
+            }
+        }
+
+        // --- POP UP UBAH REKENING ---
+        async function ubahRekening() {
+            const { value: formValues } = await swalButtons.fire({
+                title: '<span class="text-xl font-bold text-gray-800">Ubah Data Rekening</span>',
+                html: `
+                    <div class="text-left mt-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Bank</label>
+                            <input id="swal-bank" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-gray-700" placeholder="Misal: Bank Mandiri" value="${globalRekening.bank}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Nomor Rekening</label>
+                            <input id="swal-norek" type="number" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-gray-700" placeholder="Contoh: 123456789" value="${globalRekening.norek}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Pemilik</label>
+                            <input id="swal-nama" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-gray-700" placeholder="Atas Nama" value="${globalRekening.nama}">
+                        </div>
+                    </div>
+                `,
+                focusConfirm: false, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+                preConfirm: () => {
+                    const bank = document.getElementById('swal-bank').value;
+                    const norek = document.getElementById('swal-norek').value;
+                    const nama = document.getElementById('swal-nama').value;
+                    if (!bank || !norek || !nama) { Swal.showValidationMessage('Semua kolom harus diisi!'); return false; }
+                    return { bank, norek, nama }
+                }
+            });
+
+            if (formValues) {
+                swalButtons.fire({title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
+                fetch(URL_GAS, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'update_rekening', nama_bank: formValues.bank, nomor_rekening: formValues.norek, nama_rekening: formValues.nama
+                    })
+                })
+                .then(res => res.json())
+                .then(() => { swalButtons.fire('Berhasil!', 'Rekening telah diubah.', 'success'); fetchData(); })
+                .catch(() => swalButtons.fire('Gagal!', 'Terjadi kesalahan jaringan.', 'error'));
+            }
+        }
+    </script>
+</body>
+</html>
